@@ -208,7 +208,7 @@ try {
   const health = await waitForHealth();
   assert.equal(health.ok, true);
   assert.equal(health.outboundMode, "socks5");
-  assert.equal(health.version, "2.5.2");
+  assert.equal(health.version, "2.5.3");
   assert.equal(health.perUserJumpHost, true);
   assert.equal(health.perUserProxy, true);
   console.log("✓ health check");
@@ -228,8 +228,8 @@ try {
   assert.ok((page.match(/data-lpignore="true"/g) || []).length >= 15);
   assert.match(page, /name="pax-ssh-secret"/);
   assert.match(page, /name="pax-proxy-secret"/);
-  assert.match(page, /styles\.css\?v=2\.5\.2/);
-  assert.match(page, /app\.js\?v=2\.5\.2/);
+  assert.match(page, /styles\.css\?v=2\.5\.3/);
+  assert.match(page, /app\.js\?v=2\.5\.3/);
   assert.match(page, /id="jumpFields" class="jump-fields"/);
   assert.match(page, /id="proxyFields" class="proxy-fields"/);
   assert.match(page, /高级选项 · 我的跳板机 \/ 代理/);
@@ -237,7 +237,7 @@ try {
   assert.match(page, /使用我的代理/);
   assert.match(page, /id="proxyHost"/);
   assert.match(page, /不会自动生成代理服务/);
-  const appScript = await fetch(`${BASE}/app.js?v=2.5.2`).then((response) => response.text());
+  const appScript = await fetch(`${BASE}/app.js?v=2.5.3`).then((response) => response.text());
   assert.match(appScript, /pax\.webssh\.devices\.v2/);
   assert.match(appScript, /MAX_SAVED_DEVICES = 12/);
   assert.match(appScript, /pax\.webssh\.profile\.v1/);
@@ -250,9 +250,10 @@ try {
   assert.match(appScript, /persistProfile\(config, \{ successful: true \}\)/);
   assert.match(appScript, /设备保存失败/);
   assert.match(appScript, /密钥加密保存失败/);
-  const styles = await fetch(`${BASE}/styles.css?v=2.5.2`).then((response) => response.text());
+  const styles = await fetch(`${BASE}/styles.css?v=2.5.3`).then((response) => response.text());
   assert.match(styles, /\.glass-card > \*:not\(\.card-glow\)/);
   assert.match(styles, /align-items: start/);
+  assert.match(styles, /\.hero-copy \{[^}]*justify-content: center/);
   assert.match(styles, /\.device-list \{[\s\S]*overflow-y: auto/);
   assert.match(styles, /max-height: min\(46vh, 430px\)/);
   console.log("✓ glass login page + multi-device storage");
