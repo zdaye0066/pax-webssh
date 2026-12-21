@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07111f">
+  <meta name="description" content="PaX WebSSH — 安全、精美的浏览器 SSH 终端">
+  <title>PaX WebSSH</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/xterm.css?v=2.5.1">
+  <link rel="stylesheet" href="/styles.css?v=2.5.1">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+    <div class="grid"></div>
+    <div class="noise"></div>
+  </div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="PaX WebSSH 首页">
+      <span class="brand-mark" aria-hidden="true"><span>&gt;_</span></span>
+      <span class="brand-text"><strong>PaX</strong><small>WEBSSH</small></span>
+    </a>
+    <div class="topbar-actions">
+      <span id="gatewayStatus" class="status-pill"><i></i><span>正在检查登录状态</span></span>
+      <button id="forgetBrowserTop" class="ghost-button hidden" type="button">忘记此浏览器</button>
+    </div>
+  </header>
+
+  <main id="loginView" class="login-layout">
+    <section class="hero-copy" aria-labelledby="heroTitle">
+      <p class="eyebrow"><span></span> PaX WebSSH · secure shell</p>
+      <h1 id="heroTitle">你的服务器，<br><em>一触即达。</em></h1>
+      <p class="hero-lead">在浏览器里打开完整的 SSH 终端。受信任的浏览器会记住你的多台服务器，下次回来从“我的设备”一键继续连接。</p>
+      <div class="feature-row">
+        <div><strong>30 天</strong><span>可信浏览器免网关登录</span></div>
+        <div><strong>AES-GCM</strong><span>SSH 密钥加密保存在本机</span></div>
+        <div><strong>我的设备</strong><span>最多保存 12 台，一键切换连接</span></div>
+      </div>
+      <div class="terminal-preview" aria-hidden="true">
+        <div class="preview-bar"><i></i><i></i><i></i><span>ssh · production</span></div>
+        <pre><span class="muted">$</span> ssh deploy@server
+<span class="green">✓</span> host key trusted
+<span class="green">✓</span> encrypted session established
+<span class="blue">deploy@pax</span>:~$ <span class="cursor"></span></pre>
+      </div>
+    </section>
+
+    <section class="glass-card" aria-labelledby="loginTitle">
+      <div class="card-glow" aria-hidden="true"></div>
+      <div class="card-head">
+        <div>
+          <p class="card-kicker">SECURE ACCESS</p>
+          <h2 id="loginTitle">连接你的设备</h2>
+        </div>
+        <span class="lock-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M7 10V8a5 5 0 0 1 10 0v2m-12 0h14v10H5V10Zm7 4v3"/></svg>
+        </span>
+      </div>
+
+      <form id="gatewayForm" class="gateway-form" autocomplete="on">
+        <div class="step-label"><span>01</span><div><strong>网关登录</strong><small id="gatewayHint">先验证你有权使用这个 WebSSH。</small></div></div>
+        <div class="field-grid two">
+          <label class="field">
+            <span>网关用户名</span>
+            <input id="gatewayUser" name="pax-gateway-username" autocomplete="username" placeholder="admin" required>
+          </label>
+          <label class="field">
+            <span>网关密码</span>
+            <span class="input-wrap">
+              <input id="gatewayPassword" name="pax-gateway-password" type="password" autocomplete="current-password" placeholder="••••••••••••" required>
+              <button class="reveal" type="button" data-reveal="gatewayPassword" aria-label="显示或隐藏网关密码">◉</button>
+            </span>
+          </label>
+        </div>
+        <label class="switch-row">
+          <span><strong>信任此浏览器</strong><small>30 天内免输网关密码；公共电脑请勿开启。</small></span>
+          <input id="trustBrowser" type="checkbox" checked>
+          <i aria-hidden="true"></i>
+        </label>
+        <button id="gatewayButton" class="primary-button" type="submit"><span>解锁 WebSSH</span><b>→</b></button>
+      </form>
+
+      <div id="trustedBanner" class="trusted-banner hidden">
+        <span class="trusted-icon">✓</span>
+        <div><strong>此浏览器已受信任</strong><small id="trustedUntil">已跳过网关登录。</small></div>
+        <button id="lockGateway" type="button">锁定</button>
+      </div>
+
+      <section id="myDevices" class="my-devices hidden" aria-labelledby="myDevicesTitle">
+        <div class="my-devices-head">
+          <span class="device-avatar" aria-hidden="true">▦</span>
+          <div>
+            <p>MY DEVICES</p>
+            <h3 id="myDevicesTitle">我的设备</h3>
+            <small id="myDevicesMeta">已保存的服务器会显示在这里，可直接继续连接。</small>
+          </div>
+          <span id="myDevicesCount" class="saved-badge">0 / 12</span>
+        </div>
+        <div id="deviceList" class="device-list" aria-live="polite"></div>
+        <button id="addDeviceButton" class="add-device-button" type="button"><span>＋ 添加另一台</span><small>只清空下方表单，不删除已保存设备</small></button>
+        <p class="saved-note">每台设备的 SSH、跳板机与代理凭据都加密保存在当前浏览器，不会写入服务器数据库。自动连接只作用于最近连接的一台。</p>
+      </section>
+
+      <form id="sshForm" class="ssh-form locked" autocomplete="off">
+        <div class="step-label"><span>02</span><div><strong>SSH 设备</strong><small>添加新服务器，或从上方“我的设备”直接继续连接。</small></div></div>
+        <div class="field-grid host-grid">
+          <label class="field">
+            <span>主机 / IP</span>
+            <input id="sshHost" name="pax-ssh-host" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" placeholder="server.example.com" required>
+          </label>
+          <label class="field">
+            <span>端口</span>
+            <input id="sshPort" name="pax-ssh-port" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" type="number" min="1" max="65535" value="22" required>
+          </label>
+          <label class="field">
+            <span>SSH 用户名</span>
+            <input id="sshUser" name="pax-ssh-login" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" placeholder="root / ubuntu / deploy" required>
+          </label>
+        </div>
+
+        <div class="auth-tabs" role="tablist" aria-label="SSH 认证方式">
+          <button type="button" class="active" data-auth="password">密码</button>
+          <button type="button" data-auth="publickey">私钥</button>
+          <button type="button" data-auth="keyboard-interactive">交互验证</button>
+        </div>
+
+        <div id="passwordFields" class="auth-panel">
+          <label class="field">
+            <span>SSH 密码</span>
+            <span class="input-wrap">
+              <input id="sshPassword" name="pax-ssh-secret" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" type="password" placeholder="输入 SSH 密码">
+              <button class="reveal" type="button" data-reveal="sshPassword" aria-label="显示或隐藏 SSH 密码">◉</button>
+            </span>
+          </label>
+        </div>
+
+        <div id="keyFields" class="auth-panel hidden">
+          <label class="field">
+            <span>SSH 私钥</span>
+            <textarea id="sshPrivateKey" name="pax-ssh-private-key" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" rows="6" spellcheck="false" placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"></textarea>
+          </label>
+          <div class="key-tools">
+            <label class="file-button">导入私钥文件<input id="keyFile" type="file" accept=".pem,.key,.txt"></label>
+            <label class="field passphrase">
+              <span>私钥口令（可选）</span>
+              <input id="sshPassphrase" name="pax-ssh-key-passphrase" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" type="password" placeholder="无口令可留空">
+            </label>
+          </div>
+        </div>
+
+        <div id="keyboardFields" class="auth-panel hidden">
+          <p class="inline-note">连接时服务器会弹出验证问题，例如密码、一次性验证码或双因素认证。</p>
+          <label class="field">
+            <span>预填密码（可选）</span>
+            <input id="keyboardPassword" name="pax-ssh-interactive-secret" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" type="password" placeholder="可留空，连接时再输入">
+          </label>
+        </div>
+
+        <details id="jumpDetails" class="advanced-panel">
+          <summary>
+            <span><strong>高级选项 · 我的跳板机 / 代理</strong><small id="jumpSummary">直连目标；连接 IPv6-only VPS 时，可经你自己的双栈跳板机或代理。</small></span>
+            <b aria-hidden="true"></b>
+          </summary>
+          <div class="advanced-body">
+            <label class="switch-row">
+              <span><strong>使用我的跳板机</strong><small>每位使用者填写自己的跳板机，不共用部署者的配置；开启后优先于服务器默认出口。</small></span>
+              <input id="useJump" type="checkbox">
+              <i aria-hidden="true"></i>
+            </label>
+            <p id="serverOutboundNote" class="inline-note hidden"></p>
+            <div id="jumpFields" class="jump-fields">
+              <div class="field-grid host-grid">
+                <label class="field">
+                  <span>跳板机主机 / IP</span>
+                  <input id="jumpHost" name="pax-jump-host" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" placeholder="jump.example.com">
+                </label>
+                <label class="field">
+                  <span>端口</span>
+                  <input id="jumpPort" name="pax-jump-port" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" type="number" min="1" max="65535" value="22">
+                </label>
+                <label class="field">
+                  <span>跳板机用户名</span>
+                  <input id="jumpUser" name="pax-jump-login" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" placeholder="deploy">
+                </label>
+              </div>
+              <div class="auth-tabs jump-auth-tabs" role="tablist" aria-label="跳板机认证方式">
+                <button type="button" class="active" data-jump-auth="password">跳板机密码</button>
+                <button type="button" data-jump-auth="publickey">跳板机私钥</button>
+              </div>
+              <div id="jumpPasswordFields" class="auth-panel">
+                <label class="field">
+                  <span>跳板机密码</span>
+                  <span class="input-wrap">
+                    <input id="jumpPassword" name="pax-jump-secret" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" type="password" placeholder="输入跳板机密码">
+                    <button class="reveal" type="button" data-reveal="jumpPassword" aria-label="显示或隐藏跳板机密码">◉</button>
+                  </span>
+                </label>
+              </div>
+              <div id="jumpKeyFields" class="auth-panel hidden">
+                <label class="field">
+                  <span>跳板机私钥</span>
+                  <textarea id="jumpPrivateKey" name="pax-jump-private-key" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" rows="5" spellcheck="false" placeholder="-----BEGIN OPENSSH PRIVATE KEY-----"></textarea>
+                </label>
+                <div class="key-tools">
+                  <label class="file-button">导入私钥文件<input id="jumpKeyFile" type="file" accept=".pem,.key,.txt"></label>
+                  <label class="field passphrase">
+                    <span>私钥口令（可选）</span>
+                    <input id="jumpPassphrase" name="pax-jump-key-passphrase" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" type="password" placeholder="无口令可留空">
+                  </label>
+                </div>
+              </div>
+              <p class="inline-note">路径：本页 → 你的跳板机 → 目标服务器。跳板机需同时能被这里访问、能连接目标（例如目标的 IPv6），且 SSH 服务允许 TCP 转发（<code>AllowTcpForwarding yes</code>）。首次连接会单独核对跳板机指纹；勾选下方“记住此设备与密钥”时，跳板机凭据会与这台目标设备的密钥一起加密保存在当前浏览器。</p>
+            </div>
+            <label class="switch-row proxy-switch">
+              <span><strong>使用我的代理</strong><small>填写你已有的双栈 SOCKS5 / HTTP 代理；与跳板机互斥，开启后优先于服务器默认出口。</small></span>
+              <input id="useProxy" type="checkbox">
+              <i aria-hidden="true"></i>
+            </label>
+            <div id="proxyFields" class="proxy-fields">
+              <div class="field-grid proxy-grid">
+                <label class="field">
+                  <span>代理协议</span>
+                  <select id="proxyProtocol" name="pax-proxy-protocol" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other">
+                    <option value="socks5">SOCKS5</option>
+                    <option value="socks5h">SOCKS5H</option>
+                    <option value="http">HTTP CONNECT</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>代理主机 / IP</span>
+                  <input id="proxyHost" name="pax-proxy-host" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" placeholder="proxy.example.com">
+                </label>
+                <label class="field">
+                  <span>端口</span>
+                  <input id="proxyPort" name="pax-proxy-port" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" type="number" min="1" max="65535" value="1080">
+                </label>
+              </div>
+              <div class="field-grid two">
+                <label class="field">
+                  <span>代理用户名（可选）</span>
+                  <input id="proxyUser" name="pax-proxy-login" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" placeholder="无认证可留空">
+                </label>
+                <label class="field">
+                  <span>代理密码（可选）</span>
+                  <span class="input-wrap">
+                    <input id="proxyPassword" name="pax-proxy-secret" autocomplete="new-password" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" type="password" placeholder="输入代理密码">
+                    <button class="reveal" type="button" data-reveal="proxyPassword" aria-label="显示或隐藏代理密码">◉</button>
+                  </span>
+                </label>
+              </div>
+              <p class="inline-note">这里填写的是你已经拥有的代理服务。服务器环境变量 <code>OUTBOUND_PROXY_URL</code> 只是可选的服务器默认出口，不会自动生成代理服务，也不会自动在页面里出现字段。勾选下方“记住此设备与密钥”时，代理密码会与这台目标设备的凭据一起加密保存在当前浏览器。</p>
+            </div>
+          </div>
+        </details>
+
+        <label class="switch-row">
+          <span><strong>记住此设备与密钥</strong><small>保存到上方“我的设备”（最多 12 台）；不勾选也不会删除已有设备。</small></span>
+          <input id="rememberDevice" type="checkbox" checked>
+          <i aria-hidden="true"></i>
+        </label>
+        <label class="switch-row subtle">
+          <span><strong>下次自动连接最近一台</strong><small>只对最近成功连接并保存的设备生效，其他设备需手动点击。</small></span>
+          <input id="autoConnect" type="checkbox">
+          <i aria-hidden="true"></i>
+        </label>
+
+        <button id="connectButton" class="primary-button" type="submit"><span>建立 SSH 连接</span><b>↗</b></button>
+        <p id="formMessage" class="form-message" role="status" aria-live="polite"></p>
+      </form>
+      <p class="original-credit">PaX WebSSH · Pax & xima original</p>
+    </section>
+  </main>
+
+  <main id="terminalView" class="terminal-layout hidden">
+    <section class="terminal-shell">
+      <div class="terminal-toolbar">
+        <div class="terminal-title">
+          <span class="traffic"><i></i><i></i><i></i></span>
+          <div><strong id="terminalHost">SSH</strong><small id="terminalStatus">正在连接…</small></div>
+        </div>
+        <div class="terminal-actions">
+          <button id="copyButton" type="button">复制选中</button>
+          <button id="clearButton" type="button">清屏</button>
+          <button id="fullscreenButton" type="button">全屏</button>
+          <button id="terminalSwitchButton" type="button">更换设备</button>
+          <button id="disconnectButton" class="danger" type="button">断开</button>
+        </div>
+      </div>
+      <div id="terminal" class="terminal"></div>
+      <div class="terminal-footer">
+        <span id="fingerprintText">主机指纹：—</span>
+        <span>PaX WebSSH · encrypted WebSocket</span>
+      </div>
+    </section>
+  </main>
+
+  <div id="hostKeyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="hostKeyTitle">
+    <div class="modal glass-modal">
+      <p class="card-kicker">HOST KEY VERIFICATION</p>
+      <h2 id="hostKeyTitle">确认服务器指纹</h2>
+      <p id="hostKeyText">这是你第一次连接这台设备。请通过可信渠道核对下面的 SHA-256 指纹。</p>
+      <code id="hostKeyFingerprint"></code>
+      <p id="hostKeyWarning" class="warning hidden">警告：指纹与上次信任记录不同。服务器可能重装，也可能存在中间人攻击。</p>
+      <div class="modal-actions">
+        <button id="rejectHostKey" class="secondary-button" type="button">取消</button>
+        <button id="trustHostKey" class="primary-button compact" type="button">信任并连接</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="keyboardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="keyboardTitle">
+    <form id="keyboardForm" class="modal glass-modal" autocomplete="off">
+      <p class="card-kicker">SSH AUTHENTICATION</p>
+      <h2 id="keyboardTitle">服务器验证</h2>
+      <p id="keyboardInstructions"></p>
+      <div id="keyboardPrompts"></div>
+      <div class="modal-actions">
+        <button id="cancelKeyboard" class="secondary-button" type="button">取消</button>
+        <button class="primary-button compact" type="submit">提交验证</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="/vendor/xterm.js?v=2.5.1"></script>
+  <script src="/vendor/addon-fit.js?v=2.5.1"></script>
+  <script src="/app.js?v=2.5.1"></script>
+</body>
+</html>
