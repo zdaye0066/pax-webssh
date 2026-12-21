@@ -1,6 +1,6 @@
 {
   "name": "pax-webssh",
-  "version": "2.5.1",
+  "version": "2.5.2",
   "private": true,
   "type": "module",
   "description": "PaX WebSSH — glassmorphism WebSSH gateway with trusted browsers, saved devices, jump-host and proxy support",

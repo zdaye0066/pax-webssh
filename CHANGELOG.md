@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.5.2 — 2026-12-21
+
+- 修复登录页顶部大面积空白：装饰光晕不再占位把卡片内容向下推，左右两栏改为顶部对齐，左侧文案滚动时吸顶跟随。
+- CI 升级 actions/checkout 与 actions/setup-node 至 v7，消除 Node 20 弃用警告，并同时在 Node 22 与 Node 24 上运行测试。
+
 ## v2.5.1 — 2026-12-21
 
 PaX WebSSH 的正式版：**Pax & xima original**。

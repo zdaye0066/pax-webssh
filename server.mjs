@@ -203,7 +203,7 @@ const server = http.createServer(async (req, res) => {
   try {
     const pathname = new URL(req.url || "/", "http://localhost").pathname;
     if (pathname === "/healthz" && req.method === "GET") {
-      return sendJson(res, 200, { ok: true, service: "pax-webssh", version: "2.5.1", outboundMode: outboundMode(), perUserJumpHost: true, perUserProxy: true });
+      return sendJson(res, 200, { ok: true, service: "pax-webssh", version: "2.5.2", outboundMode: outboundMode(), perUserJumpHost: true, perUserProxy: true });
     }
     if (pathname === "/api/session" && req.method === "GET") {
       const state = authState(req);
