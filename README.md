@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-2.5.2-7c3aed?style=flat-square">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.5.3-7c3aed?style=flat-square">
   <img alt="Node.js" src="https://img.shields.io/badge/Node.js-%3E%3D22-339933?style=flat-square&logo=node.js&logoColor=white">
   <img alt="Terminal" src="https://img.shields.io/badge/terminal-xterm.js-22d3ee?style=flat-square">
   <img alt="Encryption" src="https://img.shields.io/badge/local%20secrets-AES--GCM-e879f9?style=flat-square">
@@ -276,7 +276,7 @@ WebSSH 是高权限入口。部署前逐项打勾：
 | `ENETUNREACH ... - Local (:::0)` | 部署环境没有 IPv6 出站路由 | 看 [IPv6 攻略](#-ipv6-only-vps-怎么办)，走跳板机/代理 |
 | 页面能开，连接时 WebSocket 断开 | 反向代理或平台没转发 WebSocket Upgrade | 开启 WebSocket 转发；确认平台允许长连接 |
 | 密钥保存失败 | 不在安全上下文 | 用 HTTPS 域名或 `http://localhost` |
-| 浏览器把网关密码填进 SSH 框 | 旧版或浏览器强行自动填充 | 升级到 v2.5.2；已保存设备密码框本就应为空 |
+| 浏览器把网关密码填进 SSH 框 | 旧版或浏览器强行自动填充 | 升级到 v2.5.3；已保存设备密码框本就应为空 |
 | 设置了 `OUTBOUND_PROXY_URL` 却没出现输入框 | 它是后台默认出口，不是页面功能 | 页面入口在“高级选项 · 我的跳板机 / 代理”；没有真实代理就删掉该变量 |
 | 所有可信浏览器突然失效 | `SESSION_SECRET` 被更换 | 预期行为；重新登录并信任即可 |
 | SSH 连一会儿就断 | 免费实例休眠、重启或维护 | 换不休眠的方案，或接受重连 |
